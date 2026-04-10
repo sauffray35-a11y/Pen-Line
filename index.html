@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEN LINE</title>
+
+<!-- FONTS & ICONES -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* BODY ET FOND NATURE */
+body {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+  background-size: cover;
+  color: #333;
+}
+
+/* OVERLAY POUR LECTURE */
+body::before {
+  content: "";
+  position: fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  background: rgba(250, 251, 247, 0.7);
+  z-index:-1;
+}
+
+/* HEADER */
+header {
+  background-color: rgba(230, 240, 234, 0.9);
+  padding: 25px 20px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid #d1e0d5;
+}
+
+/* CONTAINER */
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* PRODUIT */
+.product {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  background-color: rgba(255,255,255,0.85);
+  border-radius: 25px;
+  padding: 30px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  align-items: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.product:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+}
+
+.product img {
+  width: 100%;
+  border-radius: 20px;
+  transition: transform 0.3s;
+}
+
+.product img:hover {
+  transform: scale(1.02);
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.price {
+  color: #5aa469;
+  font-size: 28px;
+  margin: 15px 0;
+}
+
+/* BOUTON */
+.btn {
+  background-color: #5aa469;
+  color: white;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 15px;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background-color: #4b8a56;
+  transform: scale(1.05);
+}
+
+/* PANIER */
+.cart {
+  margin-top: 35px;
+  background-color: rgba(255,255,255,0.85);
+  padding: 25px;
+  border-radius: 25px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e0e0;
+  transition: background 0.2s;
+}
+
+.cart-item:hover {
+  background: rgba(241, 244, 242, 0.5);
+  border-radius: 10px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.delete {
+  color: #d9534f;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 15px;
+  text-align: right;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  margin-top: 40px;
+  color: #555;
+  background-color: rgba(230,240,234,0.9);
+  font-size: 14px;
+  border-top: 1px solid #d1e0d5;
+}
+
+/* MOBILE */
+@media(max-width: 768px) {
+  .product {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>PEN LINE</header>
+
+<div class="container">
+
+  <!-- PRODUIT -->
+  <div class="product">
+    <img src="EEE33D21-BDC2-4E9D-9F68-0A7F3376C3CC (1).PNG" alt="Stylo PEN LINE">
+    
+    <div>
+      <h2>Stylo émotionnel PEN LINE</h2>
+      <p>Exprime tes émotions avec un stylo relaxant, chaque couleur correspond à une humeur différente. Parfait pour écrire, méditer ou créer.</p>
+      <div class="price">64,33€</div>
+      <button class="btn" id="add">Ajouter au panier</button>
+    </div>
+  </div>
+
+  <!-- PANIER -->
+  <div class="cart">
+    <h3>Ton panier</h3>
+    <div id="cart"></div>
+    <div class="total">Total : <span id="total">0</span> €</div>
+    <button class="btn" id="checkout">Payer maintenant</button>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 PEN LINE - Tous droits réservés
+</footer>
+
+<script>
+// PANIER
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart")) || [];
+}
+
+function saveCart(cart) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderCart() {
+  const cart = getCart();
+  let total = 0;
+  const container = document.getElementById("cart");
+  container.innerHTML = "";
+
+  cart.forEach((item, index) => {
+    total += item.price * item.quantity;
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      ${item.name} x${item.quantity} - ${(item.price * item.quantity).toFixed(2)}€
+      <span class="delete" onclick="removeItem(${index})">❌</span>
+    `;
+    container.appendChild(div);
+  });
+
+  document.getElementById("total").textContent = total.toFixed(2);
+}
+
+// AJOUT
+function addToCart() {
+  const cart = getCart();
+  const existing = cart.find(i => i.name === "PEN LINE");
+  if (existing) existing.quantity++;
+  else cart.push({ name: "PEN LINE", price: 64.33, quantity: 1 });
+
+  saveCart(cart);
+  renderCart();
+}
+
+// SUPPRESSION
+function removeItem(i) {
+  const cart = getCart();
+  cart.splice(i, 1);
+  saveCart(cart);
+  renderCart();
+}
+
+// STRIPE CHECKOUT
+document.getElementById("checkout").addEventListener("click", async () => {
+  const cart = getCart();
+  if (!cart.length) return alert("Ton panier est vide.");
+
+  const response = await fetch("https://TON_SERVEUR_STRIPE_URL/create-checkout-session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: cart })
+  });
+
+  const data = await response.json();
+  window.location = data.url;
+});
+
+document.getElementById("add").addEventListener("click", addToCart);
+renderCart();
+</script>
+
+</body>
+</html>
